@@ -1,0 +1,232 @@
+{% load static core_tags %}<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Цех{% endblock %} — Складской учёт</title>
+  <meta name="description" content="Система складского учёта производственного цеха">
+  
+  <!-- FLATPICKR CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link id="flatpickr-theme-css" rel="stylesheet" href="">
+
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+<div class="app-wrapper">
+
+  <!-- SIDEBAR OVERLAY (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <!-- Factory / warehouse icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7.5v9L12 22l10-5.5v-9L12 2z" fill="rgba(255,255,255,0.15)"/>
+          <path d="M12 2v20" stroke="rgba(255,255,255,0.5)"/>
+          <path d="M2 7.5l10 5.5 10-5.5" stroke="rgba(255,255,255,0.8)"/>
+          <path d="M2 16.5l10-5.5 10 5.5" stroke="rgba(255,255,255,0.5)"/>
+          <circle cx="12" cy="13" r="2.5" fill="#ffffff" stroke="none"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">ЦехУчёт</div>
+        <div class="logo-sub">Складская система</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Основное</div>
+      {% for key, label, icon in nav_items %}
+        {% if key in "prikhod,sklad_syryo,gotovyy_sklad,produkty" %}
+        <a href="{% url key %}" class="nav-item {% if active_section == key %}active{% endif %}">
+          <span class="nav-icon">
+            {% if key == 'prikhod' %}
+            <!-- Inbox / incoming arrow -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/>
+            </svg>
+            {% elif key == 'sklad_syryo' %}
+            <!-- Layers / raw materials -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+            </svg>
+            {% elif key == 'gotovyy_sklad' %}
+            <!-- Package / finished goods -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l2-1.14"/><path d="M16.5 9.4L7.55 4.24"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/><circle cx="18.5" cy="15.5" r="2.5"/><path d="M20.27 17.27L22 19"/>
+            </svg>
+            {% elif key == 'produkty' %}
+            <!-- Beaker / product -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 3h6l3 9H6L9 3z"/><path d="M6 12l-2 6a1 1 0 001 1h14a1 1 0 001-1l-2-6"/><line x1="12" y1="3" x2="12" y2="12"/>
+            </svg>
+            {% endif %}
+          </span>
+          {{ label }}
+        </a>
+        {% endif %}
+      {% endfor %}
+
+      <div class="nav-section-label">Продажи</div>
+      {% for key, label, icon in nav_items %}
+        {% if key == 'optoviki' %}
+        <a href="{% url key %}" class="nav-item {% if active_section == key %}active{% endif %}">
+          <span class="nav-icon">
+            <!-- Handshake / partners -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
+            </svg>
+          </span>{{ label }}
+        </a>
+        {% endif %}
+      {% endfor %}
+      {% for key, label, icon in nav_items %}
+        {% if key == 'otchet' %}
+        <a href="{% url key %}" class="nav-item {% if active_section == key %}active{% endif %}">
+          <span class="nav-icon">
+            <!-- Bar chart / reports -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>
+            </svg>
+          </span>{{ label }}
+        </a>
+        {% endif %}
+      {% endfor %}
+
+      <div class="nav-section-label">Управление</div>
+      {% for key, label, icon in nav_items %}
+        {% if key == 'sotrudniki' %}
+        <a href="{% url key %}" class="nav-item {% if active_section == key %}active{% endif %}">
+          <span class="nav-icon">
+            <!-- Users icon -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
+            </svg>
+          </span>{{ label }}
+        </a>
+        {% endif %}
+      {% endfor %}
+      {% for key, label, icon in nav_items %}
+        {% if key == 'roli' %}
+        <a href="{% url key %}" class="nav-item {% if active_section == key %}active{% endif %}">
+          <span class="nav-icon">
+            <!-- Shield / roles -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </span>{{ label }}
+        </a>
+        {% endif %}
+      {% endfor %}
+      {% for key, label, icon in nav_items %}
+        {% if key == 'users' %}
+        <a href="{% url key %}" class="nav-item {% if active_section == key %}active{% endif %}">
+          <span class="nav-icon">
+            <!-- Single user -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+          </span>{{ label }}
+        </a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">{{ request.user.username|first|upper }}</div>
+        <div>
+          <div class="user-name">{{ request.user.username }}</div>
+          <div class="user-role">{% if request.user.is_superuser %}Суперадмин{% elif request.user.role %}{{ request.user.role.name }}{% else %}Без роли{% endif %}</div>
+        </div>
+      </div>
+      <form action="{% url 'logout' %}" method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn-logout">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Выйти
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="hamburger" id="hamburger" onclick="toggleSidebar()">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="page-title">
+        {% block page_title %}Главная{% endblock %}
+        {% block page_subtitle %}<span class="page-sub">{% block page_sub %}{% endblock %}</span>{% endblock %}
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        {% block topbar_actions %}{% endblock %}
+        <!-- Theme toggle button -->
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Переключить тему">
+          <!-- Sun icon (shown in dark mode) -->
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MESSAGES -->
+    {% if messages %}
+    <div class="messages-container">
+      {% for msg in messages %}
+      <div class="alert alert-{% if msg.tags == 'error' %}error{% elif msg.tags == 'success' %}success{% elif msg.tags == 'warning' %}warning{% else %}info{% endif %}">
+        {% if msg.tags == 'error' %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        {% elif msg.tags == 'success' %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        {% elif msg.tags == 'warning' %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        {% else %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        {% endif %}
+        {{ msg }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- PAGE CONTENT -->
+    <main class="page-body">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<!-- FLATPICKR JS -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://npmcdn.com/flatpickr/dist/l10n/ru.js"></script>
+
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+{% block title %}Отчёт{% endblock %}
+{% block page_title %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;margin-right:8px;vertical-align:middle;color:var(--accent);"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg> Отчёт{% endblock %}
+{% block page_sub %}Финансовая аналитика{% endblock %}
+
+{% block content %}
+<!-- DATE FILTER -->
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-body" style="padding: 18px 22px;">
+    <form method="get" style="display:flex; gap:16px; align-items:flex-end; flex-wrap:wrap;">
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <div class="form-group" style="margin:0;">
+          <label class="form-label" style="font-size:12px; margin-bottom:6px; color:var(--text-secondary); font-weight:600;">Дата с</label>
+          <input type="date" name="date_from" class="form-control" value="{{ date_from|date:'Y-m-d' }}" style="width:145px; padding:10px 14px; cursor:pointer;">
+        </div>
+        <div style="color:var(--text-muted); padding-top:24px; font-weight:600;">—</div>
+        <div class="form-group" style="margin:0;">
+          <label class="form-label" style="font-size:12px; margin-bottom:6px; color:var(--text-secondary); font-weight:600;">Дата по</label>
+          <input type="date" name="date_to" class="form-control" value="{{ date_to|date:'Y-m-d' }}" style="width:145px; padding:10px 14px; cursor:pointer;">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="padding:10px 20px; flex-shrink:0;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Показать отчёт
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 14px;">
+      <div class="stat-label">Закуплено сырья</div>
+      <div class="stat-icon" style="margin:0;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </div>
+    </div>
+    <div class="stat-value">{{ total_income_cost|floatformat:0 }} тг</div>
+  </div>
+  
+  <div class="stat-card">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 14px;">
+      <div class="stat-label">Выручка от продаж</div>
+      <div class="stat-icon" style="margin:0; background:var(--success-bg); border-color:rgba(16,185,129,0.3);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--success);"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+    </div>
+    <div class="stat-value" style="color:var(--success);">{{ total_sales_revenue|floatformat:0 }} тг</div>
+  </div>
+  
+  <div class="stat-card">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 14px;">
+      <div class="stat-label">Чистая прибыль (оценка)</div>
+      <div class="stat-icon" style="margin:0; background:{% if gross_profit > 0 %}var(--success-bg){% else %}var(--danger-bg){% endif %}; border-color:transparent;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:{% if gross_profit > 0 %}var(--success){% else %}var(--danger){% endif %};"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      </div>
+    </div>
+    <div class="stat-value" style="color:{% if gross_profit > 0 %}var(--success){% else %}var(--danger){% endif %};">
+      {{ gross_profit|floatformat:0 }} тг
+    </div>
+  </div>
+  
+  <div class="stat-card">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 14px;">
+      <div class="stat-label">Общий долг оптовиков</div>
+      <div class="stat-icon" style="margin:0; background:{% if total_debt > 0 %}var(--danger-bg){% else %}var(--success-bg){% endif %}; border-color:transparent;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:{% if total_debt > 0 %}var(--danger){% else %}var(--success){% endif %};"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      </div>
+    </div>
+    <div class="stat-value" style="color:{% if total_debt > 0 %}var(--danger){% else %}var(--success){% endif %};">
+      {{ total_debt|floatformat:0 }} тг
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCT STATS -->
+{% if product_stats %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l2-1.14"/><path d="M16.5 9.4L7.55 4.24"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/><circle cx="18.5" cy="15.5" r="2.5"/><path d="M20.27 17.27L22 19"/></svg> По продуктам за период</div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Продукт</th>
+          <th>Продано (шт.)</th>
+          <th>Выручка</th>
+          <th>Себестоимость (оценка)</th>
+          <th>Прибыль</th>
+          <th>Маржа</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for stat in product_stats %}
+        <tr>
+          <td><strong>{{ stat.name }}</strong></td>
+          <td>{{ stat.qty }} шт.</td>
+          <td style="color:var(--accent);font-weight:600;">{{ stat.revenue|floatformat:0 }} тг</td>
+          <td style="color:var(--text-secondary);">{{ stat.cost|floatformat:2 }} тг</td>
+          <td style="font-weight:600;color:{% if stat.profit > 0 %}var(--success){% elif stat.profit < 0 %}var(--danger){% else %}var(--text-primary){% endif %};">
+            {{ stat.profit|floatformat:2 }} тг
+          </td>
+          <td>
+            {% if stat.revenue > 0 %}
+            <span class="badge {% if stat.margin > 0 %}badge-success{% else %}badge-danger{% endif %}">
+              {{ stat.margin|floatformat:1 }} %
+            </span>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<!-- RECENT INCOMES -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg> Приходы за период</div>
+    <span class="badge badge-info">{{ incomes.count }} записей</span>
+  </div>
+  {% if incomes %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Дата</th>
+          <th>Сырьё</th>
+          <th>Количество</th>
+          <th>Цена</th>
+          <th>Сумма</th>
+          <th>Кто</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inc in incomes %}
+        <tr>
+          <td style="color:var(--text-secondary);font-size:13px;">{{ inc.date|date:"d.m.Y" }}</td>
+          <td><strong>{{ inc.resource.name }}</strong></td>
+          <td>{{ inc.input_quantity|floatformat:0 }} {{ inc.input_unit }}</td>
+          <td>{{ inc.input_price_per_unit|floatformat:0 }} тг/{{ inc.input_unit }}</td>
+          <td style="color:var(--warning);font-weight:600;">{{ inc.total_cost|floatformat:0 }} тг</td>
+          <td style="color:var(--info);font-size:13px;">👤 {{ inc.added_by.username|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state" style="padding:30px;"><p>Приходов за выбранный период нет.</p></div>
+  {% endif %}
+</div>
+
+<!-- RECENT SALES -->
+<div class="card">
+  <div class="card-header">
+    <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/></svg> Продажи за период</div>
+    <span class="badge badge-info">{{ sales.count }} продаж</span>
+  </div>
+  {% if sales %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Дата</th>
+          <th>Оптовик</th>
+          <th>Продукт</th>
+          <th>Кол-во</th>
+          <th>Цена/шт.</th>
+          <th>Итого</th>
+          <th>Кто</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sale in sales %}
+        <tr>
+          <td style="color:var(--text-secondary);font-size:13px;">{{ sale.date|date:"d.m.Y" }}</td>
+          <td><strong>{{ sale.optovik.name }}</strong></td>
+          <td>{{ sale.product.name }}</td>
+          <td>{{ sale.quantity }} шт.</td>
+          <td>{{ sale.price_per_unit|floatformat:0 }} тг</td>
+          <td style="color:var(--accent);font-weight:600;">{{ sale.total_amount|floatformat:0 }} тг</td>
+          <td style="color:var(--info);font-size:13px;">👤 {{ sale.added_by.username|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state" style="padding:30px;"><p>Продаж за выбранный период нет.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

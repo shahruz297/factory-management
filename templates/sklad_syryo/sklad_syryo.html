@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+{% block title %}Сырьевые ресурсы{% endblock %}
+{% block page_title %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;margin-right:8px;vertical-align:middle;color:var(--accent);"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg> Сырьевые ресурсы{% endblock %}
+{% block page_sub %}Остатки сырья на складе{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn btn-primary" onclick="openModal('addResourceModal')">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+  </svg> Добавить сырьё
+</button>
+{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:20px;display:none;" id="addResourceCard">
+    <!-- fallback if needed -->
+</div>
+{% if resource_data %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l2-1.14"/><path d="M16.5 9.4L7.55 4.24"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/><circle cx="18.5" cy="15.5" r="2.5"/><path d="M20.27 17.27L22 19"/></svg> Сырьё на складе</div>
+    <span class="badge badge-info">{{ resource_data|length }} вид(ов)</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Сырьё</th>
+          <th>Итого количество</th>
+          <th>Цена последнего прихода</th>
+          <th style="width:1%;white-space:nowrap;text-align:right;">Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in resource_data %}
+        <tr>
+          <td>
+            <strong>{{ item.resource.name }}</strong>
+          </td>
+          <td>
+            {% if item.total_remaining_base > 0 %}
+            <span class="qty-display">{{ item.total_remaining }}</span>
+            {% else %}
+            <span class="qty-zero">—</span>
+            {% endif %}
+          </td>
+          <td>{{ item.last_price }}</td>
+          <td style="width:1%;white-space:nowrap;">
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button class="btn btn-info btn-sm" onclick="showDetail({{ item.resource.id }}, '{{ item.resource.name|escapejs }}')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Подробно
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="openEditResource({{ item.resource.id }}, '{{ item.resource.name|escapejs }}')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>
+              <form method="post" onsubmit="return confirm('Удалить сырьё {{ item.resource.name }}? ВНИМАНИЕ: это удалит все связанные приходы и рецепты!')" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_resource">
+                <input type="hidden" name="resource_id" value="{{ item.resource.id }}">
+                <button type="submit" class="btn btn-danger btn-sm">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">🌾</div>
+  <p>На складе ничего нет. Сначала добавьте <a href="{% url 'prikhod' %}" style="color:var(--accent)">приходы</a>.</p>
+</div>
+{% endif %}
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <div class="modal-title">🔍 Подробно — <span id="modalResourceName"></span></div>
+      <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+    </div>
+    <div class="modal-body" id="detailModalBody">
+      <div style="text-align:center;padding:40px;">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD RESOURCE MODAL -->
+<div class="modal-overlay" id="addResourceModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;margin-right:8px;vertical-align:middle;color:var(--accent);"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Добавить сырьё
+      </div>
+      <button class="modal-close" onclick="closeModal('addResourceModal')">✕</button>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_resource">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Название сырья (например: Молоко, Сахар)</label>
+          <input type="text" name="name" class="form-control" required placeholder="Название сырья...">
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addResourceModal')">Отмена</button>
+        <button type="submit" class="btn btn-primary">Разместить сырьё</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- EDIT RESOURCE MODAL -->
+<div class="modal-overlay" id="editResourceModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;margin-right:8px;vertical-align:middle;color:var(--accent);"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Изменить сырьё
+      </div>
+      <button class="modal-close" onclick="closeModal('editResourceModal')">✕</button>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="edit_resource">
+      <input type="hidden" name="resource_id" id="editResourceId">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Новое название</label>
+          <input type="text" name="name" id="editResourceName" class="form-control" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('editResourceModal')">Отмена</button>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showDetail(resourceId, name) {
+  document.getElementById('modalResourceName').textContent = name;
+  document.getElementById('detailModalBody').innerHTML = '<div style="text-align:center;padding:40px;"><div class="spinner"></div></div>';
+  document.getElementById('detailModal').classList.add('active');
+
+  fetch(`/sklad-syryo/detail/${resourceId}/`)
+    .then(r => r.json())
+    .then(data => {
+      if (!data.batches.length) {
+        document.getElementById('detailModalBody').innerHTML = '<div class="empty-state"><div class="empty-icon">📦</div><p>Нет данных по партиям.</p></div>';
+        return;
+      }
+      let html = `<div style="margin-bottom:12px;font-size:13px;color:var(--text-muted);">Всего партий: <strong style="color:var(--text-primary)">${data.batches.length}</strong></div>`;
+      data.batches.forEach((b, i) => {
+        html += `
+        <div class="batch-item ${b.is_exhausted ? 'exhausted' : ''}">
+          <div class="batch-number">Партия #${i+1} — ${b.date} ${b.is_exhausted ? '(исчерпана)' : ''}</div>
+          <div class="form-row cols-2" style="gap:10px;">
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px;">ПОСТУПИЛО</div>
+              <div style="font-weight:600;color:var(--text-primary);">${b.quantity_fmt}</div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);margin-bottom:3px;">ОСТАТОК</div>
+              <div style="font-weight:600;color:${b.is_exhausted ? 'var(--text-muted)' : 'var(--success)'};">${b.remaining_fmt}</div>
+            </div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:16px;font-size:13px;">
+            <span>💰 <strong>${b.price_display}</strong></span>
+            <span>💵 Итого: <strong style="color:var(--accent)">${parseFloat(b.total_cost).toLocaleString('ru')} тг</strong></span>
+            <span>👤 ${b.added_by}</span>
+          </div>
+        </div>`;
+      });
+      document.getElementById('detailModalBody').innerHTML = html;
+    });
+}
+
+function openEditResource(id, name) {
+  document.getElementById('editResourceId').value = id;
+  document.getElementById('editResourceName').value = name;
+  openModal('editResourceModal');
+}
+</script>
+{% endblock %}

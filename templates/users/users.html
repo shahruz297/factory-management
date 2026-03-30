@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+{% block title %}Пользователи{% endblock %}
+{% block page_title %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;margin-right:8px;vertical-align:middle;color:var(--accent);"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Пользователи{% endblock %}
+{% block page_sub %}Управление учётными записями{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn btn-primary" onclick="openModal('addUserModal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Добавить пользователя</button>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg> Список пользователей</div>
+    <span class="badge badge-info">{{ users|length }} пользователей</span>
+  </div>
+  {% if users %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Логин</th>
+          <th>Телефон</th>
+          <th>Роль</th>
+          <th>Статус</th>
+          <th style="width:1%;white-space:nowrap;text-align:right;">Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:32px;height:32px;background:{% if u.is_superuser %}linear-gradient(135deg,#f0a500,#e07700){% else %}linear-gradient(135deg,#00b4d8,#0077b6){% endif %};border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:white;flex-shrink:0;">
+                {{ u.username|first|upper }}
+              </div>
+              <div>
+                <strong>{{ u.username }}</strong>
+                {% if u.is_superuser %}<span class="badge badge-warning" style="margin-left:6px;font-size:10px;">ADMIN</span>{% endif %}
+              </div>
+            </div>
+          </td>
+          <td style="color:var(--text-secondary);">{{ u.phone|default:"—" }}</td>
+          <td>
+            {% if u.role %}
+            <span class="badge badge-accent">🛡️ {{ u.role.name }}</span>
+            {% elif u.is_superuser %}
+            <span class="badge badge-warning">👑 Суперадмин</span>
+            {% else %}
+            <span class="badge badge-danger">Без роли</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.is_active %}
+            <span class="badge badge-success">✓ Активен</span>
+            {% else %}
+            <span class="badge badge-danger">✗ Заблокирован</span>
+            {% endif %}
+          </td>
+          <td style="width:1%;white-space:nowrap;">
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="btn btn-secondary btn-sm" onclick="openEditUser({{ u.id }}, '{{ u.username|escapejs }}', '{{ u.phone|escapejs }}', {% if u.role %}{{ u.role.id }}{% else %}''{% endif %})">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Изменить
+              </button>
+              {% if u.id != request.user.id %}
+              <button class="btn btn-danger btn-sm" onclick="openDeleteUser({{ u.id }}, '{{ u.username|escapejs }}')" title="Удалить">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg> Удалить
+              </button>
+              {% else %}
+              <span style="color:var(--text-muted);font-size:12px;padding:0 4px;">Вы</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">👤</div>
+    <p>Пользователей ещё нет.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ADD USER MODAL -->
+<div class="modal-overlay" id="addUserModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">➕ Новый пользователь</div>
+      <button class="modal-close" onclick="closeModal('addUserModal')">✕</button>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_user">
+      <div class="modal-body">
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label class="form-label">Логин</label>
+            <input type="text" name="username" class="form-control" placeholder="login123" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Пароль</label>
+            <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+          </div>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label class="form-label">Телефон</label>
+            <input type="text" name="phone" class="form-control" placeholder="+7 (700) ...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Роль</label>
+            <select name="role_id" class="form-control">
+              <option value="">— Без роли —</option>
+              {% for role in roles %}
+              <option value="{{ role.id }}">{{ role.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div style="padding:10px;background:var(--info-bg);border-radius:var(--radius-sm);border:1px solid rgba(0,180,216,0.2);font-size:12px;color:var(--info);">
+          ℹ️ Пользователь сможет войти в систему с указанным логином и паролем. Доступ к разделам определяется ролью.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addUserModal')">Отмена</button>
+        <button type="submit" class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Создать</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- EDIT USER MODAL -->
+<div class="modal-overlay" id="editUserModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✏️ Изменить пользователя — <span id="editUserName"></span></div>
+      <button class="modal-close" onclick="closeModal('editUserModal')">✕</button>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="edit_user">
+      <input type="hidden" name="user_id" id="editUserId">
+      <div class="modal-body">
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label class="form-label">Логин</label>
+            <input type="text" name="username" id="editUsername" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Телефон</label>
+            <input type="text" name="phone" id="editPhone" class="form-control">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Роль</label>
+          <select name="role_id" id="editRoleSel" class="form-control">
+            <option value="">— Без роли —</option>
+            {% for role in roles %}
+            <option value="{{ role.id }}">{{ role.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Новый пароль (оставьте пустым чтобы не менять)</label>
+          <input type="password" name="password" class="form-control" placeholder="••••••••">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('editUserModal')">Отмена</button>
+        <button type="submit" class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- DELETE USER MODAL -->
+<div class="modal-overlay" id="deleteUserModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" style="color:var(--danger);">⚠️ Подтверждение удаления</div>
+      <button class="modal-close" onclick="closeModal('deleteUserModal')">✕</button>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="delete_user">
+      <input type="hidden" name="user_id" id="deleteUserId">
+      <div class="modal-body">
+        <p>Вы действительно хотите удалить пользователя <strong id="deleteUserName"></strong>?</p>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:10px;">Это действие необратимо. Пользователь будет навсегда удалён из системы.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('deleteUserModal')">Отмена</button>
+        <button type="submit" class="btn btn-danger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg> Да, удалить отключить</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openEditUser(id, username, phone, roleId) {
+  document.getElementById('editUserId').value = id;
+  document.getElementById('editUserName').textContent = username;
+  document.getElementById('editUsername').value = username;
+  document.getElementById('editPhone').value = phone;
+  document.getElementById('editRoleSel').value = roleId || '';
+  openModal('editUserModal');
+}
+
+function openDeleteUser(id, username) {
+  document.getElementById('deleteUserId').value = id;
+  document.getElementById('deleteUserName').textContent = username;
+  openModal('deleteUserModal');
+}
+</script>
+{% endblock %}
