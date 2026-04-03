@@ -10,11 +10,14 @@ from .units import ALL_UNIT_CHOICES, get_unit_type, format_quantity, to_base
 SECTION_CHOICES = [
     ('prikhod', 'Приход'),
     ('sklad_syryo', 'Сырьевые ресурсы'),
+    ('proizvodstvo', 'Производство'),
     ('gotovyy_sklad', 'Готовый склад'),
     ('optoviki', 'Оптовики'),
+    ('postavshiki', 'Поставщики'),
     ('sotrudniki', 'Сотрудники'),
     ('otchet', 'Отчёт'),
     ('produkty', 'Продукты'),
+    ('analitika', 'Аналитика'),
     ('roli', 'Роли'),
     ('users', 'Пользователи'),
 ]
@@ -111,6 +114,7 @@ class SyryoIncome(models.Model):
     input_price_per_unit = models.DecimalField(max_digits=18, decimal_places=2, verbose_name='Цена за ед. ввода')
     date = models.DateTimeField(default=timezone.now, verbose_name='Дата прихода')
     added_by = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, verbose_name='Кто добавил')
+    postavshik = models.ForeignKey('Postavshik', on_delete=models.SET_NULL, null=True, blank=True, related_name='incomes', verbose_name='Поставщик')
 
     class Meta:
         verbose_name = 'Приход сырья'
@@ -140,6 +144,8 @@ class SyryoIncome(models.Model):
 
 class Product(models.Model):
     name = models.CharField(max_length=200, unique=True, verbose_name='Название продукта')
+    unit = models.CharField(max_length=20, default='шт', verbose_name='Единица измерения')
+    yield_amount = models.DecimalField(max_digits=18, decimal_places=4, default=1, verbose_name='Объем выхода')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -173,7 +179,7 @@ class ProductRecipeItem(models.Model):
 
 class GotovyyTovar(models.Model):
     product = models.OneToOneField(Product, on_delete=models.CASCADE, related_name='stock', verbose_name='Продукт')
-    quantity = models.IntegerField(default=0, verbose_name='Кол-во (шт.)')
+    quantity = models.DecimalField(max_digits=18, decimal_places=4, default=0, verbose_name='Кол-во (на складе)')
 
     class Meta:
         verbose_name = 'Готовый товар'
@@ -185,7 +191,7 @@ class GotovyyTovar(models.Model):
 
 class ProductionLog(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, verbose_name='Продукт')
-    quantity = models.IntegerField(verbose_name='Произведено (шт.)')
+    quantity = models.DecimalField(max_digits=18, decimal_places=4, verbose_name='Произведено')
     produced_at = models.DateTimeField(default=timezone.now, verbose_name='Дата производства')
     produced_by = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, verbose_name='Кто произвёл')
 
@@ -234,7 +240,7 @@ class Optovik(models.Model):
 class OptovikSale(models.Model):
     optovik = models.ForeignKey(Optovik, on_delete=models.CASCADE, related_name='sales', verbose_name='Оптовик')
     product = models.ForeignKey(Product, on_delete=models.CASCADE, verbose_name='Продукт')
-    quantity = models.IntegerField(verbose_name='Кол-во (шт.)')
+    quantity = models.DecimalField(max_digits=18, decimal_places=4, verbose_name='Кол-во')
     price_per_unit = models.DecimalField(max_digits=12, decimal_places=2, verbose_name='Цена за шт. (тг)')
     date = models.DateTimeField(default=timezone.now, verbose_name='Дата продажи')
     added_by = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, verbose_name='Кто добавил')
@@ -291,3 +297,104 @@ class OptovikDebtPayment(models.Model):
 
     def __str__(self):
         return f"{self.optovik.name}: погашено {self.amount} тг"
+
+
+# ─── ПОСТАВЩИКИ СЫРЬЯ ────────────────────────────────────────────────────────
+
+class Postavshik(models.Model):
+    name = models.CharField(max_length=200, verbose_name='Название / ФИО')
+    phone = models.CharField(max_length=30, blank=True, verbose_name='Телефон')
+    address = models.CharField(max_length=300, blank=True, verbose_name='Адрес')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Поставщик сырья'
+        verbose_name_plural = 'Поставщики сырья'
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+    def total_debt(self):
+        from django.db.models import Sum, F
+        total_income = self.incomes.aggregate(t=Sum(F('quantity_base') * F('price_per_base')))['t'] or Decimal('0')
+        total_paid = self.debt_payments.aggregate(t=Sum('amount'))['t'] or Decimal('0')
+        return max(total_income - total_paid, Decimal('0'))
+
+    def total_income_amount(self):
+        from django.db.models import Sum, F
+        result = self.incomes.aggregate(t=Sum(F('quantity_base') * F('price_per_base')))['t']
+        return result or Decimal('0')
+
+    def total_paid(self):
+        from django.db.models import Sum
+        return self.debt_payments.aggregate(t=Sum('amount'))['t'] or Decimal('0')
+
+    def debt_days(self):
+        debt = self.total_debt()
+        if debt <= 0:
+            return 0
+        from django.utils import timezone
+        total_paid = self.total_paid()
+        incomes = self.incomes.order_by('date')
+        accumulated = Decimal('0')
+        debt_start_date = None
+        
+        for inc in incomes:
+            inc_cost = inc.total_cost()
+            accumulated += inc_cost
+            if accumulated > total_paid:
+                debt_start_date = inc.date
+                break
+                
+        if not debt_start_date:
+            return 0
+            
+        today = timezone.localdate()
+        invoice_date = timezone.localdate(debt_start_date)
+        days = (today - invoice_date).days
+        return max(0, days)
+
+    def debt_in_milk(self):
+        debt = self.total_debt()
+        if debt <= 0:
+            return 0
+        
+        latest_price_obj = self.prices.first()
+        if latest_price_obj and latest_price_obj.price > 0:
+            return debt / latest_price_obj.price
+
+        last_income = self.incomes.order_by('-date').first()
+        if last_income and last_income.input_price_per_unit > 0:
+            return debt / last_income.input_price_per_unit
+            
+        return 0
+
+class PostavshikSyryoPrice(models.Model):
+    postavshik = models.ForeignKey(Postavshik, on_delete=models.CASCADE, related_name='prices', verbose_name='Поставщик')
+    resource = models.ForeignKey(SyryoResource, on_delete=models.CASCADE, verbose_name='Сырьё')
+    price = models.DecimalField(max_digits=12, decimal_places=2, verbose_name='Цена за 1 ед.')
+
+    class Meta:
+        verbose_name = 'Прайс-лист поставщика'
+        verbose_name_plural = 'Прайс-листы поставщиков'
+        unique_together = ('postavshik', 'resource')
+
+    def __str__(self):
+        return f"{self.postavshik.name} — {self.resource.name}: {self.price} тг"
+
+class PostavshikDebtPayment(models.Model):
+    postavshik = models.ForeignKey(Postavshik, on_delete=models.CASCADE, related_name='debt_payments', verbose_name='Поставщик')
+    amount = models.DecimalField(max_digits=12, decimal_places=2, verbose_name='Сумма (тг)')
+    date = models.DateTimeField(default=timezone.now, verbose_name='Дата оплаты')
+    note = models.CharField(max_length=300, blank=True, verbose_name='Примечание')
+    added_by = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, verbose_name='Кто оплатил')
+
+    class Meta:
+        verbose_name = 'Оплата поставщику'
+        verbose_name_plural = 'Оплаты поставщикам'
+        ordering = ['-date']
+
+    def __str__(self):
+        return f"Оплата {self.amount} тг поставщику {self.postavshik.name}"
+

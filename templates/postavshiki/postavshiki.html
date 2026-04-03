@@ -1,0 +1,469 @@
+{% extends 'base.html' %}
+{% load core_tags %}
+{% block title %}Поставщики сырья{% endblock %}
+{% block page_title %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;margin-right:8px;vertical-align:middle;color:var(--accent);"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg> Поставщики сырья{% endblock %}
+{% block page_sub %}Управление поставщиками сырья, их прайс-листами и нашими долгами{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn btn-primary" onclick="openModal('addPostavshikModal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Добавить поставщика</button>
+{% endblock %}
+
+{% block content %}
+
+<!-- DATE FILTER -->
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-body">
+    <form method="get" class="date-filter-bar">
+      <div class="form-group">
+        <label class="form-label">Дата с</label>
+        <input type="date" name="date_from" class="form-control date-input" value="{{ date_from|date:'Y-m-d' }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Дата по</label>
+        <input type="date" name="date_to" class="form-control date-input" value="{{ date_to|date:'Y-m-d' }}">
+      </div>
+      <button type="submit" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Показать
+      </button>
+    </form>
+  </div>
+</div>
+
+{% if postavshik_data %}
+<div class="grid-cols-3" id="mainStats" style="margin-bottom:24px;">
+  
+  <div class="stat-card" style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;align-items:center;gap:16px;box-shadow:0 4px 12px rgba(0,0,0,0.02);transition:transform 0.2s,box-shadow 0.2s;">
+    <div style="width:48px;height:48px;border-radius:12px;background:var(--bg-input);display:flex;align-items:center;justify-content:center;color:var(--text-secondary);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px;font-weight:500;">Поставщиков</div>
+      <div style="font-size:24px;font-weight:700;color:var(--text-primary);line-height:1;">{{ postavshik_data|length }}</div>
+    </div>
+  </div>
+
+  <div class="stat-card" style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:20px;display:flex;align-items:center;gap:16px;box-shadow:0 4px 12px rgba(0,0,0,0.02);transition:transform 0.2s,box-shadow 0.2s;">
+    <div style="width:48px;height:48px;border-radius:12px;background:var(--accent-glow);display:flex;align-items:center;justify-content:center;color:var(--accent);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    </div>
+    <div>
+      <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px;font-weight:500;">Общая сумма закупок</div>
+      <div style="font-size:24px;font-weight:700;color:var(--text-primary);line-height:1;">{{ total_incomes_global|floatformat:0 }} ₸</div>
+    </div>
+  </div>
+
+  <div class="stat-card" style="background:var(--bg-card);border:1px solid var(--border);border-left:4px solid var(--danger);border-radius:12px;padding:20px;display:flex;align-items:center;gap:16px;box-shadow:0 4px 12px rgba(0,0,0,0.02);transition:transform 0.2s,box-shadow 0.2s;">
+    <div style="width:48px;height:48px;border-radius:12px;background:var(--danger-bg);display:flex;align-items:center;justify-content:center;color:var(--danger);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    </div>
+    <div>
+      <div style="font-size:13px;color:var(--danger);margin-bottom:4px;font-weight:600;">Наш общий долг</div>
+      <div style="font-size:24px;font-weight:700;color:var(--danger);line-height:1;">{{ total_debt_global|floatformat:0 }} ₸</div>
+    </div>
+  </div>
+
+</div>
+{% endif %}
+
+<div class="card" id="mainTableCard">
+  <div class="card-header">
+    <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Список поставщиков</div>
+  </div>
+  {% if postavshik_data %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Поставщик</th>
+          <th>Телефон</th>
+          <th>Сумма закупок</th>
+          <th>Оплачено</th>
+          <th>Наш долг</th>
+          <th>В объеме сырья</th>
+          <th style="width:1%;white-space:nowrap;text-align:right;">Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in postavshik_data %}
+        <tr>
+          <td><strong>{{ item.postavshik.name }}</strong></td>
+          <td style="color:var(--text-secondary);">{{ item.postavshik.phone|default:"—" }}</td>
+          <td style="font-weight:600;">{{ item.total_incomes|floatformat:0 }} тг</td>
+          <td style="color:var(--success);">{{ item.total_paid|floatformat:0 }} тг</td>
+          <td>
+            {% if item.total_debt > 0 %}
+            <div style="display:inline-flex;flex-direction:column;gap:4px;">
+              <span style="font-size:15px;font-weight:700;color:var(--danger);">{{ item.total_debt|floatformat:0 }} ₸</span>
+              <span style="font-size:11px;color:var(--danger);background:var(--danger-bg);padding:2px 8px;border-radius:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(255,77,109,0.2);width:fit-content;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> {{ item.debt_days }} дней без оплаты</span>
+            </div>
+            {% else %}
+            <span style="font-size:13px;font-weight:600;color:var(--success);background:var(--success-bg);padding:4px 10px;border-radius:12px;border:1px solid rgba(16,185,129,0.2);">✓ Погашено</span>
+            {% endif %}
+          </td>
+          <td style="font-weight:600; color:var(--text-primary);">
+            {% if item.total_debt > 0 %}
+            {{ item.debt_in_milk|floatformat:0 }} л
+            {% else %}
+            <span style="color:var(--text-muted);font-weight:normal;">—</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="action-cell">
+              <button class="btn btn-info btn-sm" onclick="openDetail({{ item.postavshik.id }}, '{{ item.postavshik.name }}')" style="display:inline-flex;align-items:center;gap:6px;font-weight:600;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg> Оплатить
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="openAddPrice({{ item.postavshik.id }}, '{{ item.postavshik.name }}')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg> Добавить прайс
+              </button>
+              <form method="post" onsubmit="return confirm('Удалить поставщика?')" style="display:inline;">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_postavshik">
+                <input type="hidden" name="postavshik_id" value="{{ item.postavshik.id }}">
+                <button type="submit" class="btn btn-danger btn-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:48px;height:48px;opacity:0.5;"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+    <p>Поставщиков ещё нет. Добавьте первого поставщика.</p>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ADD POSTAVSHIK MODAL -->
+<div class="modal-overlay" id="addPostavshikModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">➕ Новый поставщик</div>
+      <button class="modal-close" onclick="closeModal('addPostavshikModal')">✕</button>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_postavshik">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Название / ФИО</label>
+          <input type="text" name="name" class="form-control" placeholder="Например: ИП Иванов" required>
+        </div>
+        <div class="form-row cols-2">
+          <div class="form-group">
+            <label class="form-label">Телефон</label>
+            <input type="text" name="phone" class="form-control" placeholder="+7 (700) 000-00-00">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Адрес</label>
+            <input type="text" name="address" class="form-control" placeholder="Город, улица">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addPostavshikModal')">Отмена</button>
+        <button type="submit" class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ADD PRICE MODAL -->
+<div class="modal-overlay" id="addPriceModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🏷️ Установить цену — <span id="pricePostavshikName"></span></div>
+      <button class="modal-close" onclick="closeModal('addPriceModal')">✕</button>
+    </div>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_price">
+      <input type="hidden" name="postavshik_id" id="pricePostavshikId">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Сырьё</label>
+          <select name="resource_id" class="form-control" required>
+            <option value="">— Выберите сырьё —</option>
+            {% for r in resources %}
+            <option value="{{ r.id }}">{{ r.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Цена за 1 ед. (тг)</label>
+          <input type="number" name="price" class="form-control" placeholder="0.00" step="0.01" min="0" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('addPriceModal')">Отмена</button>
+        <button type="submit" class="btn btn-primary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- DETAIL VIEW -->
+<div id="detailView" style="display:none; animation: fadeIn 0.3s ease;">
+  <div class="card">
+    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+      <div class="card-title" style="display:flex; align-items:center; gap:12px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24" style="color:var(--accent);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span id="detailName" style="font-size:20px; font-weight:700;"></span>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="closeDetail()" style="padding:6px 10px; border-radius:6px; background:var(--bg-input); border:1px solid var(--border); color:var(--text-primary); cursor:pointer;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="margin-right:4px; vertical-align:middle;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg> Назад к списку</button>
+    </div>
+    <!-- TABS -->
+    <div style="display:flex;gap:0;border-bottom:1px solid var(--border);background:var(--bg-input);padding:0 10px;">
+      <button id="tabBtnPrices" onclick="switchTab('prices')" style="flex:1;padding:14px;border:none;background:var(--bg-card);font-size:14px;font-weight:600;color:var(--text-primary);cursor:pointer;border-bottom:2px solid var(--accent);transition:all 0.2s;">
+        🏷️ Прайс-лист
+      </button>
+      <button id="tabBtnIncomes" onclick="switchTab('incomes')" style="flex:1;padding:14px;border:none;background:transparent;font-size:14px;font-weight:600;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;">
+        📦 История приходов и Долги
+      </button>
+    </div>
+    <div class="card-body" id="detailBody" style="padding:0; min-height:400px;">
+      <div style="text-align:center;padding:40px;"><div class="spinner"></div></div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<!-- Hidden CSRF token for dynamic forms -->
+<input type="hidden" id="csrfTokenValue" value="{{ csrf_token }}">
+<script>
+let currentPostavshikId = null;
+let currentTab = 'prices';
+let cachedData = null;
+
+function getCsrf() {
+  return document.getElementById('csrfTokenValue').value;
+}
+
+function closeDetail() {
+  if (document.getElementById('mainStats')) document.getElementById('mainStats').style.display = 'grid';
+  if (document.getElementById('mainTableCard')) document.getElementById('mainTableCard').style.display = 'block';
+  document.getElementById('detailView').style.display = 'none';
+}
+
+function openAddPrice(postavshikId, name) {
+  document.getElementById('pricePostavshikId').value = postavshikId;
+  document.getElementById('pricePostavshikName').textContent = name;
+  openModal('addPriceModal');
+}
+
+function openDetail(postavshikId, name) {
+  currentPostavshikId = postavshikId;
+  currentTab = 'prices';
+  cachedData = null;
+  document.getElementById('detailName').textContent = name;
+  document.getElementById('detailBody').innerHTML = '<div style="text-align:center;padding:40px;"><div class="spinner"></div></div>';
+  switchTab('prices', false);
+  
+  if (document.getElementById('mainStats')) document.getElementById('mainStats').style.display = 'none';
+  if (document.getElementById('mainTableCard')) document.getElementById('mainTableCard').style.display = 'none';
+  document.getElementById('detailView').style.display = 'block';
+
+  fetch(`/postavshiki/detail/${postavshikId}/`)
+    .then(r => r.json())
+    .then(data => {
+      cachedData = data;
+      renderTab(currentTab);
+    });
+}
+
+function switchTab(tab, render=true) {
+  currentTab = tab;
+  // Style buttons
+  const tabs = ['prices', 'incomes'];
+  tabs.forEach(t => {
+    const isTab = t === tab;
+    const btn = document.getElementById('tabBtn'+t.charAt(0).toUpperCase() + t.slice(1));
+    btn.style.background = isTab ? 'var(--bg-card)' : 'transparent';
+    btn.style.color = isTab ? 'var(--text-primary)' : 'var(--text-muted)';
+    btn.style.borderBottomColor = isTab ? 'var(--accent)' : 'transparent';
+  });
+  if (render && cachedData) renderTab(tab);
+}
+
+function renderTab(tab) {
+  if (!cachedData) return;
+  if (tab === 'prices') renderPrices(cachedData);
+  else if (tab === 'incomes') renderIncomes(cachedData);
+}
+
+function renderPrices(data) {
+  const body = document.getElementById('detailBody');
+  let html = `<div style="padding:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div style="font-size:15px;font-weight:600;">Прайс-лист поставщика</div>
+      <button class="btn btn-primary btn-sm" onclick="openAddPrice(cachedData.postavshik_id, cachedData.name)">+ Добавить цену</button>
+    </div>`;
+
+  if (!data.prices.length) {
+    html += '<div class="empty-state"><p>Прайс-лист не заполнен.</p></div></div>';
+    body.innerHTML = html;
+    return;
+  }
+
+  html += `<div style="display:flex;flex-direction:column;gap:8px;">`;
+  data.prices.forEach(p => {
+    html += `
+    <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <strong style="font-size:15px;">${p.resource}</strong>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <span style="font-size:16px;font-weight:700;color:var(--text-primary);">${parseFloat(p.price).toLocaleString('ru')} ₸ <span style="font-size:13px;font-weight:normal;color:var(--text-muted);">/ ед.</span></span>
+        <form method="post" onsubmit="return confirm('Удалить цену?')" style="display:inline;">
+          <input type="hidden" name="csrfmiddlewaretoken" value="${getCsrf()}">
+          <input type="hidden" name="action" value="delete_price">
+          <input type="hidden" name="price_id" value="${p.id}">
+          <button type="submit" class="btn btn-danger btn-sm" style="padding:4px 8px;border-radius:4px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>
+        </form>
+      </div>
+    </div>`;
+  });
+  html += `</div></div>`;
+  body.innerHTML = html;
+}
+
+function renderIncomes(data) {
+  const body = document.getElementById('detailBody');
+  const totalDebt = parseFloat(data.total_debt);
+  const totalIncomes = parseFloat(data.total_incomes);
+  const totalPaid = parseFloat(data.total_paid);
+
+  let debtBannerColor = totalDebt > 0 ? 'var(--danger)' : 'var(--success)';
+  let debtBannerBg = totalDebt > 0
+    ? 'linear-gradient(135deg, rgba(239,68,68,0.12) 0%, rgba(239,68,68,0.05) 100%)'
+    : 'linear-gradient(135deg, rgba(16,185,129,0.12) 0%, rgba(16,185,129,0.05) 100%)';
+  let debtBorderColor = totalDebt > 0 ? 'rgba(239,68,68,0.3)' : 'rgba(16,185,129,0.25)';
+  let debtLabel = totalDebt > 0 ? 'Наш долг' : '✓ Долгов нет';
+
+  let html = `<div style="padding:20px;">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
+      <div style="background:var(--bg-input);border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:5px;">Всего закупок</div>
+        <div style="font-size:16px;font-weight:800;color:var(--text-primary);">${totalIncomes.toLocaleString('ru')} ₸</div>
+      </div>
+      <div style="background:var(--bg-input);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:12px 14px;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:5px;">Оплачено</div>
+        <div style="font-size:16px;font-weight:800;color:var(--success);">${totalPaid.toLocaleString('ru')} ₸</div>
+      </div>
+      <div style="background:${debtBannerBg};border:1px solid ${debtBorderColor};border-radius:10px;padding:12px 14px;">
+        <div style="font-size:10px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--text-muted);margin-bottom:5px;">${debtLabel}</div>
+        <div style="font-size:16px;font-weight:800;color:${debtBannerColor};">${totalDebt.toLocaleString('ru')} ₸</div>
+        ${totalDebt > 0 ? `<div style="font-size:11px;color:var(--danger);margin-top:3px;font-weight:600;">⏱ ${data.debt_days} дн. просрочки</div>` : ''}
+      </div>
+    </div>`;
+
+  let entries = [];
+  data.incomes.forEach(i => {
+    entries.push({ type: 'income', date: i.date, resource: i.resource, quantity: i.quantity, price: parseFloat(i.price_per_unit), total: parseFloat(i.total), by: i.by });
+  });
+  data.debt_payments.forEach(dp => {
+    entries.push({ type: 'payment', date: dp.date, amount: parseFloat(dp.amount), note: dp.note, by: dp.by });
+  });
+
+  if (totalDebt > 0) {
+    html += `
+    <div style="margin-bottom:24px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:16px 20px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <div style="width:32px;height:32px;background:var(--accent-glow);border-radius:8px;border:1px solid var(--border-accent);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="color:var(--accent);"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        </div>
+        <span style="font-size:15px;font-weight:700;color:var(--text-primary);">Внести оплату</span>
+        <span style="margin-left:auto;font-size:13px;color:var(--text-muted);">Долг: <strong style="color:var(--danger);">${totalDebt.toLocaleString('ru')} ₸</strong></span>
+      </div>
+      <form method="post" action="/postavshiki/">
+        <input type="hidden" name="csrfmiddlewaretoken" value="${getCsrf()}">
+        <input type="hidden" name="action" value="add_debt_payment">
+        <input type="hidden" name="postavshik_id" value="${data.postavshik_id}">
+        <div style="display:flex;gap:12px;align-items:flex-end;">
+          <div style="width:200px;flex-shrink:0;">
+            <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:6px;">Сумма (₸)</label>
+            <input type="number" name="amount" class="form-control" placeholder="0.00" step="0.01" min="0.01" max="${totalDebt}" required style="padding:10px 12px;width:100%;font-size:14px;">
+          </div>
+          <div style="flex:1;">
+            <label style="display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:6px;">Примечание</label>
+            <input type="text" name="note" class="form-control" placeholder="Например: наличными" style="padding:10px 12px;width:100%;font-size:14px;">
+          </div>
+          <button type="submit" class="btn btn-primary" style="padding:10px 20px;font-size:14px;font-weight:600;flex-shrink:0;white-space:nowrap;height:42px;display:flex;align-items:center;gap:6px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="20 6 9 17 4 12"/></svg>
+            Оплатить
+          </button>
+        </div>
+      </form>
+    </div>`;
+  }
+
+  if (entries.length) {
+    html += `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div style="font-size:13px;font-weight:700;color:var(--text-primary);">История операций</div>
+      <span style="font-size:11px;font-weight:600;background:var(--accent-glow);color:var(--accent);padding:3px 10px;border-radius:20px;border:1px solid var(--border-accent);">${entries.length} записей</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">`;
+
+    entries.forEach(e => {
+      if (e.type === 'income') {
+        html += `
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-left:3px solid var(--danger);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;transition:background 0.2s;" onmouseover="this.style.background='var(--bg-card-hover)'" onmouseout="this.style.background='var(--bg-card)'">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+            <div style="width:34px;height:34px;border-radius:8px;background:rgba(239,68,68,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="color:var(--danger);"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg>
+            </div>
+            <div style="min-width:0;overflow:hidden;">
+              <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${e.resource}</div>
+              <div style="font-size:11px;color:var(--text-muted);">${e.quantity} · ${e.price.toLocaleString('ru')} ₸/ед · ${e.date}</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:1px;">👤 ${e.by}</div>
+            </div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            <div style="font-size:14px;font-weight:800;color:var(--danger);">+${e.total.toLocaleString('ru')} ₸</div>
+            <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">долг вырос</div>
+          </div>
+        </div>`;
+      } else {
+        html += `
+        <div style="background:var(--bg-card);border:1px solid var(--border);border-left:3px solid var(--success);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;transition:background 0.2s;" onmouseover="this.style.background='var(--bg-card-hover)'" onmouseout="this.style.background='var(--bg-card)'">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+            <div style="width:34px;height:34px;border-radius:8px;background:rgba(16,185,129,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" style="color:var(--success);"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div style="min-width:0;">
+              <div style="font-size:13px;font-weight:600;color:var(--success);margin-bottom:2px;">Погашение долга</div>
+              <div style="font-size:11px;color:var(--text-muted);">${e.date} · 👤 ${e.by}</div>
+              ${e.note ? `<div style="font-size:11px;color:var(--text-muted);margin-top:1px;">📝 ${e.note}</div>` : ''}
+            </div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            <div style="font-size:14px;font-weight:800;color:var(--success);">−${e.amount.toLocaleString('ru')} ₸</div>
+            <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">долг снизился</div>
+          </div>
+        </div>`;
+      }
+    });
+
+    html += `</div>`;
+  } else {
+    html += `
+    <div style="text-align:center;padding:48px 20px;border:1px dashed var(--border);border-radius:12px;background:var(--bg-input);">
+      <div style="width:52px;height:52px;background:var(--accent-glow);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="24" height="24" style="color:var(--accent);"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg>
+      </div>
+      <div style="font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:5px;">История пуста</div>
+      <div style="font-size:12px;color:var(--text-muted);">Приходов от этого поставщика ещё не было</div>
+    </div>`;
+  }
+
+  html += '</div>';
+  body.innerHTML = html;
+}
+
+</script>
+{% endblock %}

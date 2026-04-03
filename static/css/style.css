@@ -977,39 +977,322 @@ tbody tr:hover { background: var(--bg-card-hover); }
   box-shadow: 0 1px 0 var(--border), 0 4px 16px rgba(0,0,0,0.06);
 }
 
-/* ─── RESPONSIVE ─────────────────────────────────────── */
-@media (max-width: 1024px) {
+/* ════════════════════════════════════════════════════
+   RESPONSIVE — Phone · Tablet · Laptop
+   ════════════════════════════════════════════════════ */
+
+/* ─── LAPTOP (≤ 1280px) ──────────────────────────────── */
+@media (max-width: 1280px) {
+  :root { --sidebar-width: 240px; }
+  .stats-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
   .form-row.cols-4 { grid-template-columns: 1fr 1fr; }
-  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ─── TABLET LANDSCAPE / SMALL LAPTOP (≤ 1024px) ───── */
+@media (max-width: 1024px) {
+  :root { --sidebar-width: 220px; }
+
+  .page-body { padding: 20px; }
+  .topbar { padding: 0 20px; }
+
+  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+
+  .form-row.cols-3 { grid-template-columns: 1fr 1fr; }
+  .form-row.cols-4 { grid-template-columns: 1fr 1fr; }
+
+  .modal.modal-xl { max-width: 92vw; }
+  .modal.modal-lg { max-width: 90vw; }
+
+  .card-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .recipe-item { grid-template-columns: 1fr 1fr auto; }
+}
+
+/* ─── TABLET PORTRAIT (≤ 768px) ───────────────────── */
+@media (max-width: 768px) {
+  :root { --sidebar-width: 270px; }
+
+  /* --- Sidebar (slide-out drawer) --- */
+  .sidebar {
+    transform: translateX(-100%);
+    z-index: 200;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.3s ease;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 6px 0 40px rgba(0, 0, 0, 0.55);
+  }
+  .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 199; }
+  .sidebar-overlay.active { display: block; }
+
+  /* --- Layout --- */
+  .main-content { margin-left: 0; }
+  .hamburger { display: flex; }
+
+  /* --- Topbar --- */
+  .topbar { padding: 0 14px; gap: 10px; height: 58px; }
+  .page-title { font-size: 16px; }
+  .page-title .page-sub { font-size: 11px; }
+
+  /* --- Page body --- */
+  .page-body { padding: 14px; }
+  .messages-container { padding: 12px 14px 0; }
+
+  /* --- Stats grid --- */
+  .stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+  .stat-card { padding: 14px; }
+  .stat-value { font-size: 16px; }
+  .stat-label { font-size: 12px; }
+  .stat-icon { width: 38px; height: 38px; }
+  .stat-icon svg { width: 18px; height: 18px; }
+
+  /* --- Cards --- */
+  .card-header {
+    padding: 14px 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .card-title { font-size: 14px; }
+  .card-body { padding: 16px; }
+
+  /* --- Forms --- */
+  .form-row.cols-2,
+  .form-row.cols-3,
+  .form-row.cols-4 { grid-template-columns: 1fr; gap: 10px; }
+  .form-group { margin-bottom: 12px; }
+  .form-control { font-size: 16px; } /* prevent zoom on iOS */
+
+  /* --- Tables --- */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  thead th  { padding: 10px 12px; font-size: 10px; }
+  tbody td  { padding: 11px 12px; font-size: 13px; }
+
+  /* --- Modals --- */
+  .modal-overlay { padding: 0; align-items: flex-end; }
+  .modal {
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+    border-radius: 20px 20px 0 0;
+    max-height: 92vh;
+    animation: modalSlideUp 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .modal.modal-lg,
+  .modal.modal-xl { max-width: 100%; border-radius: 20px 20px 0 0; }
+  .modal-header { border-radius: 20px 20px 0 0; padding: 16px 18px; }
+  .modal-body { padding: 18px; }
+  .modal-footer { padding: 14px 18px; gap: 8px; }
+  .modal-footer .btn { flex: 1; justify-content: center; }
+
+  /* --- Buttons --- */
+  .btn { font-size: 13px; padding: 9px 14px; }
+  .btn-lg { font-size: 14px; padding: 11px 20px; }
+
+  /* --- Recipe items --- */
+  .recipe-item { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .recipe-item > *:last-child { grid-column: 1 / -1; }
+
+  /* --- Pill tabs --- */
+  .pill-tabs { flex-wrap: wrap; gap: 4px; }
+  .pill-tab { font-size: 12px; padding: 6px 12px; }
+
+  /* --- Checkbox group --- */
+  .checkbox-group { grid-template-columns: 1fr 1fr; }
+
+  /* --- Login card --- */
+  .login-card { padding: 36px 28px; }
+}
+
+/* ─── LARGE PHONE (≤ 640px) ───────────────────────── */
+@media (max-width: 640px) {
+  /* --- Topbar actions: hide text, show only icons --- */
+  .topbar { padding: 0 12px; }
+
+  /* --- Stats: 2 columns still but compact --- */
+  .stats-grid { gap: 10px; }
+  .stat-card { padding: 12px; }
+
+  /* --- Card header: stack title + btn --- */
+  .card-header { flex-direction: column; align-items: flex-start; }
+  .card-header > *:last-child { width: 100%; }
+  .card-header .btn { width: 100%; justify-content: center; }
+
+  /* --- Checkbox group 1 col --- */
+  .checkbox-group { grid-template-columns: 1fr; }
+
+  /* --- Table font smaller --- */
+  tbody td  { font-size: 12px; padding: 10px 10px; }
+  thead th  { font-size: 10px; padding: 9px 10px; }
+
+  /* -- Badge size --- */
+  .badge { font-size: 10px; padding: 3px 8px; }
+}
+
+/* ─── SMALL PHONE (≤ 480px) ───────────────────────── */
+@media (max-width: 480px) {
+  .topbar { height: 54px; padding: 0 10px; gap: 8px; }
+  .page-title { font-size: 14px; }
+  .page-title .page-sub { display: none; }    /* hide subtitle */
+
+  .hamburger { width: 32px; height: 32px; }
+  .theme-toggle { width: 36px; height: 36px; }
+  .theme-toggle svg { width: 17px; height: 17px; }
+
+  .page-body { padding: 10px; }
+  .messages-container { padding: 10px 10px 0; }
+
+  /* --- Stats: single column --- */
+  .stats-grid { grid-template-columns: 1fr; gap: 10px; }
+
+  /* --- Cards --- */
+  .card-body { padding: 12px; }
+  .card-header { padding: 12px 14px; }
+
+  /* --- Modals --- */
+  .modal { max-height: 95vh; }
+  .modal-body { padding: 14px; }
+  .modal-header { padding: 14px; }
+  .modal-footer { flex-direction: column; gap: 8px; }
+  .modal-footer .btn { width: 100%; justify-content: center; }
+
+  /* --- Tables: smaller --- */
+  tbody td  { font-size: 11px; padding: 9px 8px; }
+  thead th  { font-size: 9px;  padding: 8px 8px; }
+  .btn-sm   { font-size: 11px; padding: 5px 9px; }
+
+  /* --- Login card --- */
+  .login-card { padding: 28px 18px; border-radius: 14px; }
+  .login-icon { width: 56px; height: 56px; }
+  .login-icon svg { width: 26px; height: 26px; }
+  .login-title { font-size: 18px; }
+
+  /* --- Pill tabs full-width --- */
+  .pill-tabs { padding: 3px; }
+  .pill-tab { flex: 1; text-align: center; font-size: 11px; padding: 6px 8px; }
+
+  /* --- Recipe items stack --- */
+  .recipe-item { grid-template-columns: 1fr; }
+  .recipe-item > *:last-child { grid-column: auto; }
+
+  /* --- Form label size --- */
+  .form-label { font-size: 11px; }
+  .form-control { padding: 9px 12px; font-size: 16px; }
+
+  /* --- Checkbox group --- */
+  .checkbox-group { grid-template-columns: 1fr; }
+
+  /* --- Alert compact --- */
+  .alert { font-size: 12px; padding: 10px 12px; }
+
+  /* --- Sidebar: slightly wider on very small phones --- */
+  :root { --sidebar-width: 280px; }
+}
+
+/* ─── VERY SMALL (≤ 360px) ────────────────────────── */
+@media (max-width: 360px) {
+  .topbar { padding: 0 8px; }
+  .page-body { padding: 8px; }
+  .card-body { padding: 10px; }
+  .stats-grid { gap: 8px; }
+  .stat-card { padding: 10px; }
+  .modal-body { padding: 12px; }
+  tbody td { font-size: 11px; padding: 8px 6px; }
+  thead th { font-size: 9px; padding: 7px 6px; }
+}
+
+/* ─── MODAL SLIDE-UP ANIMATION (mobile) ─────────────── */
+@keyframes modalSlideUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── TOUCH IMPROVEMENTS ─────────────────────────────── */
+@media (hover: none) and (pointer: coarse) {
+  /* increase tap targets */
+  .nav-item { padding: 13px 20px; }
+  .btn      { min-height: 40px; }
+  .btn-sm   { min-height: 34px; }
+  .form-control { min-height: 44px; }
+  .checkbox-item { padding: 12px 14px; }
+  ::-webkit-scrollbar { width: 3px; height: 3px; }
+}
+
+/* ════════════════════════════════════════════════════════
+   UTILITY CLASSES — Responsive grid / flex helpers
+   (Use these in templates INSTEAD of inline style=)
+   ════════════════════════════════════════════════════════ */
+
+/* Grid column helpers */
+.grid-cols-1 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+.grid-cols-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.grid-cols-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-cols-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+/* Flex helpers */
+.flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.flex-end     { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.flex-wrap    { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Date filter bar — report page */
+.date-filter-bar {
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.date-filter-bar .form-group { margin: 0; }
+.date-filter-bar .date-input { width: 145px; }
+
+/* Inline mini-stats (inside modals / JS-rendered) */
+.mini-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* Action buttons cell in tables */
+.action-cell { display: flex; gap: 6px; align-items: center; }
+
+/* Submit row at the bottom of inline forms */
+.submit-row { margin-top: 16px; display: flex; justify-content: flex-end; }
+
+/* ─── UTILITY RESPONSIVE OVERRIDES ──────────────────── */
+@media (max-width: 1024px) {
+  .grid-cols-4 { grid-template-columns: repeat(2, 1fr); }
+  .mini-stats  { grid-template-columns: repeat(3, 1fr); }
 }
 
 @media (max-width: 768px) {
-  :root { --sidebar-width: 260px; }
+  .grid-cols-2,
+  .grid-cols-3,
+  .grid-cols-4 { grid-template-columns: 1fr; }
 
-  .sidebar { transform: translateX(-100%); }
-  .sidebar.open {
-    transform: translateX(0);
-    box-shadow: 4px 0 30px rgba(0,0,0,0.5);
-  }
+  .mini-stats { grid-template-columns: repeat(2, 1fr); gap: 10px; }
 
-  .sidebar-overlay.active { display: block; }
-  .main-content { margin-left: 0; }
-  .hamburger { display: flex; }
-  .page-body { padding: 16px; }
+  .date-filter-bar { flex-direction: column; align-items: stretch; }
+  .date-filter-bar .date-input { width: 100%; }
+  .date-filter-bar .btn { width: 100%; justify-content: center; }
 
-  .form-row.cols-2,
-  .form-row.cols-3,
-  .form-row.cols-4 { grid-template-columns: 1fr; }
+  /* Submit row full-width on mobile */
+  .submit-row { justify-content: stretch; }
+  .submit-row .btn { width: 100%; justify-content: center; }
 
-  .stats-grid { grid-template-columns: 1fr 1fr; }
-  .modal { max-width: 100%; margin: 0; }
-  .topbar { padding: 0 16px; }
-  .recipe-item { grid-template-columns: 1fr 1fr; }
-  .recipe-item > *:last-child { grid-column: 1 / -1; }
+  /* Topbar: overflow-safe page title */
+  .page-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Action cell — wrap on very small */
+  .action-cell { flex-wrap: wrap; }
 }
 
 @media (max-width: 480px) {
-  .stats-grid { grid-template-columns: 1fr; }
-  .login-card { padding: 32px 24px; }
-  .checkbox-group { grid-template-columns: 1fr; }
+  .grid-cols-2 { grid-template-columns: 1fr; }
+  .mini-stats  { grid-template-columns: 1fr; }
+
+  /* Stat card in optovik — stacked */
+  .stats-grid .stat-card { padding: 12px; gap: 10px; }
 }

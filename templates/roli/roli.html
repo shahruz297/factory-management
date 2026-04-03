@@ -10,12 +10,28 @@
 
 {% block content %}
 <!-- ROLES LIST -->
+<div class="card" style="margin-bottom:16px; border: 1px solid var(--accent);">
+  <div class="card-header">
+    <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Суперадмин (Ваша роль)</div>
+    <div class="action-cell">
+      <span class="badge badge-info" style="font-size:12px;">Полный доступ (не изменяется)</span>
+    </div>
+  </div>
+  <div class="card-body">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+      {% for key, label in section_choices %}
+        <span class="badge badge-success"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px;margin-right:4px;"><polyline points="20 6 9 17 4 12"/></svg>{{ label }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
 {% if roles %}
 {% for role in roles %}
 <div class="card" style="margin-bottom:16px;">
   <div class="card-header">
     <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> {{ role.name }}</div>
-    <div style="display:flex;gap:8px;">
+    <div class="action-cell">
       <button class="btn btn-secondary btn-sm" onclick="openEditRole({{ role.id }}, '{{ role.name|escapejs }}', {{ role.permissions|safe }})">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Изменить
       </button>
@@ -43,7 +59,7 @@
 {% else %}
 <div class="empty-state">
   <div class="empty-icon">🛡️</div>
-  <p>Ролей ещё нет. Создайте первую роль.</p>
+  <p>Кастомных ролей ещё нет. Создайте первую роль.</p>
 </div>
 {% endif %}
 

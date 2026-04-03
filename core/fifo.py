@@ -79,7 +79,7 @@ def produce_product(product, quantity, user):
 
     # First pass: check all materials available
     for item in recipe_items:
-        needed_base = item.quantity_base * quantity
+        needed_base = (item.quantity_base / product.yield_amount) * quantity
         batches = SyryoIncome.objects.filter(
             resource=item.resource,
             remaining_base__gt=0
@@ -90,7 +90,7 @@ def produce_product(product, quantity, user):
 
     # Second pass: actually deduct
     for item in recipe_items:
-        needed_base = item.quantity_base * quantity
+        needed_base = (item.quantity_base / product.yield_amount) * quantity
         _, err = fifo_deduct(item.resource, needed_base)
         if err:
             return False, err
@@ -100,7 +100,25 @@ def produce_product(product, quantity, user):
     stock.quantity += quantity
     stock.save()
 
-    # Log
-    ProductionLog.objects.create(product=product, quantity=quantity, produced_by=user)
+    # Log - Aggregate by day
+    from django.utils import timezone
+    import datetime
+    
+    today = timezone.localdate()
+    dt_from = timezone.make_aware(datetime.datetime.combine(today, datetime.time.min))
+    dt_to = timezone.make_aware(datetime.datetime.combine(today, datetime.time.max))
+    
+    log = ProductionLog.objects.filter(
+        product=product,
+        produced_at__range=(dt_from, dt_to)
+    ).first()
+    
+    if log:
+        log.quantity += quantity
+        log.produced_at = timezone.now()
+        log.produced_by = user
+        log.save()
+    else:
+        ProductionLog.objects.create(product=product, quantity=quantity, produced_by=user)
 
     return True, None

@@ -63,13 +63,22 @@ document.addEventListener('keydown', function(e) {
 function toggleSidebar() {
   const sidebar = document.getElementById('sidebar');
   const overlay = document.getElementById('sidebarOverlay');
-  sidebar.classList.toggle('open');
-  overlay.classList.toggle('active');
+  const isOpen = sidebar.classList.contains('open');
+  if (isOpen) {
+    closeSidebar();
+  } else {
+    sidebar.classList.add('open');
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
 }
 
 function closeSidebar() {
-  document.getElementById('sidebar').classList.remove('open');
-  document.getElementById('sidebarOverlay').classList.remove('active');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+  sidebar.classList.remove('open');
+  overlay.classList.remove('active');
+  document.body.style.overflow = '';
 }
 
 // ─── CHECKBOX TOGGLE ──────────────────────────────────────────────────────────
@@ -111,5 +120,25 @@ document.addEventListener('DOMContentLoaded', function() {
       alert.style.transition = 'all 0.3s ease';
       setTimeout(() => alert.remove(), 300);
     }, 5000);
+  });
+
+  // ── Auto-close sidebar when a nav link is tapped (mobile) ──
+  document.querySelectorAll('.nav-item').forEach(link => {
+    link.addEventListener('click', function() {
+      if (window.innerWidth <= 768) {
+        closeSidebar();
+      }
+    });
+  });
+
+  // ── Close sidebar when resizing back to desktop ──
+  window.addEventListener('resize', function() {
+    if (window.innerWidth > 768) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      if (sidebar) sidebar.classList.remove('open');
+      if (overlay) overlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
   });
 });

@@ -48,9 +48,9 @@
     </div>
 
     <nav class="sidebar-nav">
-      <div class="nav-section-label">Основное</div>
+      <!-- MAIN MENU ITEMS -->
       {% for key, label, icon in nav_items %}
-        {% if key in "prikhod,sklad_syryo,gotovyy_sklad,produkty" %}
+        {% if key in "prikhod,sklad_syryo,gotovyy_sklad,optoviki,postavshiki,otchet,analitika" %}
         <a href="{% url key %}" class="nav-item {% if active_section == key %}active{% endif %}">
           <span class="nav-icon">
             {% if key == 'prikhod' %}
@@ -68,10 +68,27 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 10V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l2-1.14"/><path d="M16.5 9.4L7.55 4.24"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/><circle cx="18.5" cy="15.5" r="2.5"/><path d="M20.27 17.27L22 19"/>
             </svg>
-            {% elif key == 'produkty' %}
-            <!-- Beaker / product -->
+            {% elif key == 'optoviki' %}
+            <!-- Handshake / partners -->
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 3h6l3 9H6L9 3z"/><path d="M6 12l-2 6a1 1 0 001 1h14a1 1 0 001-1l-2-6"/><line x1="12" y1="3" x2="12" y2="12"/>
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
+            </svg>
+            {% elif key == 'postavshiki' %}
+            <!-- Supplier -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+            {% elif key == 'otchet' %}
+            <!-- Report -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>
+            </svg>
+            {% elif key == 'analitika' %}
+            <!-- Bar Chart / Analytics -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
             </svg>
             {% endif %}
           </span>
@@ -80,69 +97,62 @@
         {% endif %}
       {% endfor %}
 
-      <div class="nav-section-label">Продажи</div>
-      {% for key, label, icon in nav_items %}
-        {% if key == 'optoviki' %}
-        <a href="{% url key %}" class="nav-item {% if active_section == key %}active{% endif %}">
-          <span class="nav-icon">
-            <!-- Handshake / partners -->
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
-            </svg>
-          </span>{{ label }}
-        </a>
-        {% endif %}
-      {% endfor %}
-      {% for key, label, icon in nav_items %}
-        {% if key == 'otchet' %}
-        <a href="{% url key %}" class="nav-item {% if active_section == key %}active{% endif %}">
-          <span class="nav-icon">
-            <!-- Bar chart / reports -->
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/>
-            </svg>
-          </span>{{ label }}
-        </a>
-        {% endif %}
-      {% endfor %}
-
-      <div class="nav-section-label">Управление</div>
-      {% for key, label, icon in nav_items %}
-        {% if key == 'sotrudniki' %}
-        <a href="{% url key %}" class="nav-item {% if active_section == key %}active{% endif %}">
-          <span class="nav-icon">
-            <!-- Users icon -->
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
-            </svg>
-          </span>{{ label }}
-        </a>
-        {% endif %}
-      {% endfor %}
-      {% for key, label, icon in nav_items %}
-        {% if key == 'roli' %}
-        <a href="{% url key %}" class="nav-item {% if active_section == key %}active{% endif %}">
-          <span class="nav-icon">
-            <!-- Shield / roles -->
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            </svg>
-          </span>{{ label }}
-        </a>
-        {% endif %}
-      {% endfor %}
-      {% for key, label, icon in nav_items %}
-        {% if key == 'users' %}
-        <a href="{% url key %}" class="nav-item {% if active_section == key %}active{% endif %}">
-          <span class="nav-icon">
-            <!-- Single user -->
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
-            </svg>
-          </span>{{ label }}
-        </a>
-        {% endif %}
-      {% endfor %}
+      <!-- SETTINGS MENU -->
+      <div class="nav-section-label" onclick="toggleSettingsMenu()" style="cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; transition: color 0.2s;" onmouseover="this.style.color='var(--text-primary)'" onmouseout="this.style.color='var(--text-muted)'">
+        <span>НАСТРОЙКИ</span>
+        <svg id="settings-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;transition: transform 0.3s; {% if active_section in 'sotrudniki,roli,users,produkty' %}transform: rotate(0deg);{% else %}transform: rotate(-90deg);{% endif %}">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </div>
+      
+      <div id="settings-menu" style="display:{% if active_section in 'sotrudniki,roli,users,produkty' %}block{% else %}none{% endif %}; background: rgba(128,128,128,0.03); border-radius: 8px; padding: 4px 0; margin: 0 8px;">
+        {% for key, label, icon in nav_items %}
+          {% if key in "sotrudniki,roli,users,produkty" %}
+          <a href="{% url key %}" class="nav-item {% if active_section == key %}active{% endif %}" style="padding-left: 20px; margin: 2px 8px;">
+            <span class="nav-icon" style="transform: scale(0.9);">
+              {% if key == 'sotrudniki' %}
+              <!-- Users icon -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
+              </svg>
+              {% elif key == 'roli' %}
+              <!-- Shield / roles -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              {% elif key == 'users' %}
+              <!-- Single user -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+              </svg>
+              {% elif key == 'produkty' %}
+              <!-- Package (Продукты) -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="16.5" y1="9.4" x2="7.5" y2="4.21"></line>
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+              {% endif %}
+            </span>
+            {{ label }}
+          </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+      
+      <script>
+        function toggleSettingsMenu() {
+          var menu = document.getElementById('settings-menu');
+          var chevron = document.getElementById('settings-chevron');
+          if (menu.style.display === 'none' || menu.style.display === '') {
+            menu.style.display = 'block';
+            chevron.style.transform = 'rotate(0deg)';
+          } else {
+            menu.style.display = 'none';
+            chevron.style.transform = 'rotate(-90deg)';
+          }
+        }
+      </script>
     </nav>
 
     <div class="sidebar-footer">

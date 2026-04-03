@@ -12,37 +12,43 @@
   <div class="card-body">
     <form method="post" id="prikhod-form">
       {% csrf_token %}
-      <div class="form-row cols-4">
-        <div class="form-group">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Поставщик</label>
+          <select name="postavshik_id" class="form-control" id="postavshikSelect" onchange="autoFillPrice()">
+            <option value="">— Без поставщика —</option>
+            {% for p in postavshiki %}
+            <option value="{{ p.id }}">{{ p.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
           <label class="form-label">Сырьё</label>
-          <select name="resource_id" class="form-control" id="resourceSelect" onchange="updateUnits()" required>
+          <select name="resource_id" class="form-control" id="resourceSelect" onchange="updateUnits(); autoFillPrice();" required>
             <option value="" disabled selected>— Выберите сырьё —</option>
             {% for r in resources %}
             <option value="{{ r.id }}" data-type="{{ r.unit_type }}">{{ r.name }}</option>
             {% endfor %}
           </select>
         </div>
-        <div class="form-group">
-          <label class="form-label">Количество</label>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Кол-во</label>
           <input type="number" name="input_quantity" class="form-control" placeholder="0.00" step="0.001" min="0.001" required>
         </div>
-        <div class="form-group">
-          <label class="form-label">Единица измерения</label>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Ед. изм.</label>
           <select name="input_unit" class="form-control" id="inputUnitSelect" required>
-            <option value="кг">кг</option>
-            <option value="т">т</option>
-            <option value="г">г</option>
-            <option value="мг">мг</option>
+            <!-- Filled via JS -->
           </select>
         </div>
-        <div class="form-group">
-          <label class="form-label">Цена за 1 ед. (тг)</label>
-          <input type="number" name="input_price" class="form-control" placeholder="0.00" step="0.01" min="0" required>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label">Цена (тг)</label>
+          <input type="number" name="input_price" id="inputPrice" class="form-control" placeholder="0.00" step="0.01" min="0" required>
         </div>
       </div>
       
-      <div style="margin-top:16px; display:flex; justify-content:flex-end;">
-        <button type="submit" class="btn btn-primary" style="padding:10px 24px; font-weight:600; font-size:14px;">
+      <div class="submit-row" style="margin-top:20px; display: flex; justify-content: flex-end;">
+        <button type="submit" class="btn btn-primary" style="justify-content:center;padding:10px 24px;font-size:15px;">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px;vertical-align:middle;margin-right:6px;"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg> Добавить приход
         </button>
       </div>
@@ -51,10 +57,21 @@
 </div>
 
 <!-- HISTORY TABLE -->
-<div class="card">
-  <div class="card-header">
+<div class="card" id="history-table">
+  <div class="card-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
     <div class="card-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg> История приходов</div>
-    <span class="badge badge-info">{{ incomes.count }} записей</span>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <form method="get" style="margin:0; display:flex; align-items:center;">
+        <select name="postavshik_id" class="form-control form-control-sm" style="border-radius:12px; min-width:200px; font-weight:500;" onchange="this.form.submit()">
+          <option value="">Все поставщики</option>
+          {% for p in postavshiki %}
+          <option value="{{ p.id }}" {% if request.GET.postavshik_id == p.id|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>
+          {% endfor %}
+        </select>
+        <noscript><button type="submit" class="btn btn-sm btn-secondary" style="margin-left:8px;">Фильтр</button></noscript>
+      </form>
+      <span class="badge badge-info">{{ incomes|length }} записей</span>
+    </div>
   </div>
   {% if incomes %}
   <div class="table-wrap">
@@ -63,6 +80,7 @@
         <tr>
           <th>Дата</th>
           <th>Сырьё</th>
+          <th>Поставщик</th>
           <th>Количество</th>
           <th>Ед.</th>
           <th>Цена / ед.</th>
@@ -78,6 +96,7 @@
             {{ inc.date|date:"d.m.Y H:i" }}
           </td>
           <td><strong>{{ inc.resource.name }}</strong></td>
+          <td style="color:var(--info);">{{ inc.postavshik.name|default:"—" }}</td>
           <td><span class="qty-display">{{ inc.input_quantity|floatformat:"-4" }} {{ inc.input_unit }}</span></td>
           <td style="color:var(--text-muted)">{{ inc.input_unit }}</td>
           <td>{{ inc.input_price_per_unit|floatformat:"-2" }} тг</td>
@@ -134,6 +153,22 @@ function updateUnits() {
     if (u === (type === 'mass' ? 'кг' : 'л')) o.selected = true;
     unitSel.appendChild(o);
   });
+}
+
+const pricesData = {{ prices_data|safe }};
+
+function autoFillPrice() {
+  const postavshikId = document.getElementById('postavshikSelect').value;
+  const resourceId = document.getElementById('resourceSelect').value;
+  const priceInput = document.getElementById('inputPrice');
+  
+  if (postavshikId && resourceId && pricesData[postavshikId] && pricesData[postavshikId][resourceId]) {
+    priceInput.value = parseFloat(pricesData[postavshikId][resourceId]);
+    priceInput.setAttribute('readonly', 'readonly');
+  } else {
+    priceInput.value = "";
+    priceInput.removeAttribute('readonly');
+  }
 }
 
 // Ensure the units are initialized on page load

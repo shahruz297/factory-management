@@ -46,8 +46,8 @@
             {% endif %}
           </td>
           <td>{{ item.last_price }}</td>
-          <td style="width:1%;white-space:nowrap;">
-            <div style="display:flex; gap:6px; align-items:center;">
+          <td>
+            <div class="action-cell">
               <button class="btn btn-info btn-sm" onclick="showDetail({{ item.resource.id }}, '{{ item.resource.name|escapejs }}')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Подробно
               </button>
@@ -176,7 +176,7 @@ function showDetail(resourceId, name) {
               <div style="font-weight:600;color:${b.is_exhausted ? 'var(--text-muted)' : 'var(--success)'};">${b.remaining_fmt}</div>
             </div>
           </div>
-          <div style="margin-top:10px;display:flex;gap:16px;font-size:13px;">
+          <div class="flex-wrap" style="margin-top:10px;font-size:13px;">
             <span>💰 <strong>${b.price_display}</strong></span>
             <span>💵 Итого: <strong style="color:var(--accent)">${parseFloat(b.total_cost).toLocaleString('ru')} тг</strong></span>
             <span>👤 ${b.added_by}</span>

@@ -7,22 +7,51 @@
 {% block content %}
 <!-- DATE FILTER -->
 <div class="card" style="margin-bottom:24px;">
-  <div class="card-body" style="padding: 18px 22px;">
-    <form method="get" style="display:flex; gap:16px; align-items:flex-end; flex-wrap:wrap;">
-      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+  <div class="card-body">
+    <form method="get" id="reportFilterForm" style="display:flex; flex-direction:column; gap:16px;">
+      <div style="display:flex; align-items:flex-end; gap:14px; flex-wrap:wrap;">
         <div class="form-group" style="margin:0;">
-          <label class="form-label" style="font-size:12px; margin-bottom:6px; color:var(--text-secondary); font-weight:600;">Дата с</label>
-          <input type="date" name="date_from" class="form-control" value="{{ date_from|date:'Y-m-d' }}" style="width:145px; padding:10px 14px; cursor:pointer;">
+          <label class="form-label">Дата с</label>
+          <input type="date" name="date_from" class="form-control date-input" value="{{ date_from|date:'Y-m-d' }}">
         </div>
-        <div style="color:var(--text-muted); padding-top:24px; font-weight:600;">—</div>
         <div class="form-group" style="margin:0;">
-          <label class="form-label" style="font-size:12px; margin-bottom:6px; color:var(--text-secondary); font-weight:600;">Дата по</label>
-          <input type="date" name="date_to" class="form-control" value="{{ date_to|date:'Y-m-d' }}" style="width:145px; padding:10px 14px; cursor:pointer;">
+          <label class="form-label">Дата по</label>
+          <input type="date" name="date_to" class="form-control date-input" value="{{ date_to|date:'Y-m-d' }}">
+        </div>
+        <div class="form-group" style="margin:0; flex:1; min-width:160px;">
+          <label class="form-label">Поставщик</label>
+          <select name="postavshik_id" class="form-control" style="width:100%;">
+            <option value="">Все поставщики</option>
+            {% for p in postavshiki %}
+            <option value="{{ p.id }}" {% if request.GET.postavshik_id == p.id|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="margin:0; flex:1; min-width:160px;">
+          <label class="form-label">Оптовик</label>
+          <select name="optovik_id" class="form-control" style="width:100%;">
+            <option value="">Все оптовики</option>
+            {% for o in optoviki %}
+            <option value="{{ o.id }}" {% if request.GET.optovik_id == o.id|stringformat:"s" %}selected{% endif %}>{{ o.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="height:42px; white-space:nowrap; padding:0 20px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;margin-right:6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Показать
+        </button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top:16px; flex-wrap:wrap; gap:12px;">
+        <div style="color:var(--text-muted); font-size:13px; font-weight:500;">
+          Параметры фильтрации
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span style="font-size:12px;color:var(--text-muted);font-weight:600;margin-right:4px;">Быстро:</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setQuickFilter('day')" style="border-radius:14px; padding:6px 14px;">За день</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setQuickFilter('week')" style="border-radius:14px; padding:6px 14px;">За неделю</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="setQuickFilter('month')" style="border-radius:14px; padding:6px 14px;">За месяц</button>
         </div>
       </div>
-      <button type="submit" class="btn btn-primary" style="padding:10px 20px; flex-shrink:0;">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Показать отчёт
-      </button>
     </form>
   </div>
 </div>
@@ -52,24 +81,36 @@
   <div class="stat-card">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 14px;">
       <div class="stat-label">Чистая прибыль (оценка)</div>
-      <div class="stat-icon" style="margin:0; background:{% if gross_profit > 0 %}var(--success-bg){% else %}var(--danger-bg){% endif %}; border-color:transparent;">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:{% if gross_profit > 0 %}var(--success){% else %}var(--danger){% endif %};"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+      <div class="stat-icon" style="margin:0; background:var(--bg-input); border-color:transparent;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
       </div>
     </div>
-    <div class="stat-value" style="color:{% if gross_profit > 0 %}var(--success){% else %}var(--danger){% endif %};">
-      {{ gross_profit|floatformat:0 }} тг
+    <div class="stat-value" style="color:var(--text-primary);">
+      0 тг
     </div>
   </div>
   
   <div class="stat-card">
     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 14px;">
-      <div class="stat-label">Общий долг оптовиков</div>
+      <div class="stat-label">Общий долг оптовиков (Нам)</div>
       <div class="stat-icon" style="margin:0; background:{% if total_debt > 0 %}var(--danger-bg){% else %}var(--success-bg){% endif %}; border-color:transparent;">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:{% if total_debt > 0 %}var(--danger){% else %}var(--success){% endif %};"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
       </div>
     </div>
     <div class="stat-value" style="color:{% if total_debt > 0 %}var(--danger){% else %}var(--success){% endif %};">
       {{ total_debt|floatformat:0 }} тг
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 14px;">
+      <div class="stat-label">Наш долг поставщикам</div>
+      <div class="stat-icon" style="margin:0; background:{% if total_postavshik_debt > 0 %}var(--danger-bg){% else %}var(--success-bg){% endif %}; border-color:transparent;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:{% if total_postavshik_debt > 0 %}var(--danger){% else %}var(--success){% endif %};"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      </div>
+    </div>
+    <div class="stat-value" style="color:{% if total_postavshik_debt > 0 %}var(--danger){% else %}var(--success){% endif %};">
+      {{ total_postavshik_debt|floatformat:0 }} тг
     </div>
   </div>
 </div>
@@ -194,4 +235,28 @@
   <div class="empty-state" style="padding:30px;"><p>Продаж за выбранный период нет.</p></div>
   {% endif %}
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function setQuickFilter(type) {
+  const toDate = new Date();
+  const fromDate = new Date();
+  
+  if (type === 'day') {
+     // fromDate is already today
+  } else if (type === 'week') {
+     fromDate.setDate(toDate.getDate() - 6);
+  } else if (type === 'month') {
+     fromDate.setMonth(toDate.getMonth() - 1);
+  }
+  
+  const pad = n => n < 10 ? '0' + n : n;
+  const toYMD = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+
+  document.querySelector('[name=date_from]').value = toYMD(fromDate);
+  document.querySelector('[name=date_to]').value = toYMD(toDate);
+  document.getElementById('reportFilterForm').submit();
+}
+</script>
 {% endblock %}
